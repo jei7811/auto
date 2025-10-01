@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedu Guestbook</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>방명록 (Kedu Guestbook)</h1>
+
+    <form action="/entries" method="post" class="card" th:object="${entry}">
+      <h2>새 글 남기기</h2>
+      <div class="row">
+        <label for="name">이름</label>
+        <input id="name" name="name" type="text" placeholder="Your name" th:value="*{name}">
+        <div class="err">
+          <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+      </div>
+      <div class="row">
+        <label for="message">메시지</label>
+        <textarea id="message" name="message" rows="4" placeholder="Say something..." th:text="*{message}"></textarea>
+        <div class="err">
+          <span th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></span>
+        </div>
+      </div>
+      <button type="submit">등록</button>
+    </form>
+
+    <div th:if="${message}" class="flash" th:text="${message}"></div>
+
+    <h2>목록</h2>
+    <div class="list">
+      <div class="entry" th:each="e : ${entries}">
+        <div class="meta">
+          <span class="name" th:text="${e.name}">name</span>
+          <span class="date" th:text="${#temporals.format(e.createdAt, 'yyyy-MM-dd HH:mm')}">date</span>
+        </div>
+        <p class="msg" th:text="${e.message}">message</p>
+        <form th:action="@{|/entries/${e.id}/delete|}" method="post">
+          <button class="danger" type="submit">삭제</button>
+        </form>
+      </div>
+      <p th:if="${#lists.isEmpty(entries)}">아직 글이 없습니다. 첫 번째 글을 남겨보세요!</p>
+    </div>
+  </div>
+</body>
+</html>
